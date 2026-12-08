@@ -1,0 +1,196 @@
+name: Build Ischys (phone + Wear OS)
+
+# Builds sideloadable APKs from this repo, signed with ONE shared keystore:
+#   artifact ischys-phone-apk -> ischys-phone.apk   (Expo prebuild + assembleRelease)
+#   artifact ischys-wear-apk  -> ischys-wear.apk    (frontend/wear, its own Gradle project)
+#
+# The Wearable Data Layer only connects two apps that share BOTH the
+# applicationId (app.ischys.mobile) and the signing certificate, so both APKs
+# below are signed with the same key. The key is generated once from the secret
+# ISCHYS_KEYSTORE_PASSWORD and then restored from the Actions cache on every
+# run, so reruns produce upgrades of the same install instead of a new app.
+#
+# One-time setup: Repository Settings -> Secrets and variables -> Actions ->
+# New repository secret, name ISCHYS_KEYSTORE_PASSWORD, any random string.
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_phone:
+        description: Build the phone APK
+        type: boolean
+        default: true
+      build_wear:
+        description: Build the Wear OS APK
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  JDK_VERSION: "17"
+  NODE_VERSION: "22"
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  keystore:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Restore keystore
+        id: restore
+        uses: actions/cache/restore@v4
+        with:
+          path: .signing/ischys.jks
+          key: ischys-keystore-v1
+
+      - uses: actions/setup-java@v4
+        if: steps.restore.outputs.cache-hit != 'true'
+        with:
+          distribution: temurin
+          java-version: ${{ env.JDK_VERSION }}
+
+      - name: Generate keystore
+        if: steps.restore.outputs.cache-hit != 'true'
+        env:
+          PASS: ${{ secrets.ISCHYS_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PASS:-}" ]; then
+            echo "::error::Missing repository secret ISCHYS_KEYSTORE_PASSWORD"
+            exit 1
+          fi
+          mkdir -p .signing
+          keytool -genkeypair -keystore .signing/ischys.jks -alias ischys \
+            -keyalg RSA -keysize 4096 -validity 10950 \
+            -storepass "$PASS" -keypass "$PASS" \
+            -dname "CN=Ischys Local Build, OU=Self, O=Ischys, L=NA, ST=NA, C=NA"
+
+      - name: Save keystore
+        if: steps.restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .signing/ischys.jks
+          key: ischys-keystore-v1
+
+  phone:
+    needs: keystore
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_phone }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore keystore
+        uses: actions/cache/restore@v4
+        with:
+          path: .signing/ischys.jks
+          key: ischys-keystore-v1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JDK_VERSION }}
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-phone-${{ hashFiles('frontend/package-lock.json') }}
+          restore-keys: gradle-phone-
+
+      - name: npm install
+        working-directory: frontend
+        run: npm install --no-audit --no-fund
+
+      - name: expo prebuild
+        working-directory: frontend
+        run: npx expo prebuild -p android --no-install
+
+      - name: assembleRelease
+        working-directory: frontend/android
+        env:
+          STORE_PASSWORD: ${{ secrets.ISCHYS_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace \
+            -PISCHYS_UPLOAD_STORE_FILE="$GITHUB_WORKSPACE/.signing/ischys.jks" \
+            -PISCHYS_UPLOAD_STORE_PASSWORD="$STORE_PASSWORD" \
+            -PISCHYS_UPLOAD_KEY_ALIAS=ischys \
+            -PISCHYS_UPLOAD_KEY_PASSWORD="$STORE_PASSWORD"
+
+      - name: Collect and verify APK
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          APK=$(find frontend/android/app/build/outputs/apk/release -name '*.apk' ! -name '*unsigned*' | head -1)
+          test -n "$APK" || { echo "::error::no signed APK produced"; exit 1; }
+          cp "$APK" out/ischys-phone.apk
+          "$ANDROID_HOME/build-tools/"*/apksigner verify --print-certs out/ischys-phone.apk | head -3
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ischys-phone-apk
+          path: out/ischys-phone.apk
+          if-no-files-found: error
+
+  wear:
+    needs: keystore
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_wear }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore keystore
+        uses: actions/cache/restore@v4
+        with:
+          path: .signing/ischys.jks
+          key: ischys-keystore-v1
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JDK_VERSION }}
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-wear-v1
+          restore-keys: gradle-wear-
+
+      - name: assembleRelease
+        working-directory: frontend/wear
+        env:
+          ORG_GRADLE_PROJECT_ISCHYS_UPLOAD_STORE_FILE: ${{ github.workspace }}/.signing/ischys.jks
+          ORG_GRADLE_PROJECT_ISCHYS_UPLOAD_STORE_PASSWORD: ${{ secrets.ISCHYS_KEYSTORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_ISCHYS_UPLOAD_KEY_ALIAS: ischys
+          ORG_GRADLE_PROJECT_ISCHYS_UPLOAD_KEY_PASSWORD: ${{ secrets.ISCHYS_KEYSTORE_PASSWORD }}
+        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Collect and verify APK
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          APK=$(find frontend/wear/app/build/outputs/apk/release -name '*.apk' ! -name '*unsigned*' | head -1)
+          test -n "$APK" || { echo "::error::no signed APK produced"; exit 1; }
+          cp "$APK" out/ischys-wear.apk
+          "$ANDROID_HOME/build-tools/"*/apksigner verify --print-certs out/ischys-wear.apk | head -3
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ischys-wear-apk
+          path: out/ischys-wear.apk
+          if-no-files-found: error
