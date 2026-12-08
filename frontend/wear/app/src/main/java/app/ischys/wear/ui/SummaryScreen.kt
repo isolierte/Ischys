@@ -33,12 +33,12 @@ import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.ScalingLazyListScope
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material3.Text
+import app.ischys.wear.R
 import app.ischys.wear.WorkoutModel
 import app.ischys.wear.logic.Format
 import app.ischys.wear.logic.SessionSummary
 import app.ischys.wear.logic.UiState
 import kotlinx.coroutines.delay
-
 /** How long to wait for the phone's recap before deciding it isn't coming. */
 private const val RECAP_TIMEOUT_MS = 8_000L
 
@@ -87,21 +87,25 @@ private fun ScalingLazyListScope.recap(s: SessionSummary) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
       Disc(Glyph.CHECK, Ischys.success, 40.s())
       Spacer(Modifier.height(4.s()))
-      Text("Nice work", style = Ischys.ui(17.t(), FontWeight.Bold))
+      Text(Ctx.res(R.string.summary_nice_work), style = Ischys.ui(17.t(), FontWeight.Bold))
       Text(
-        "${s.routineName} · ${s.dateLabel}",
+        Ctx.res(R.string.summary_subtitle, s.routineName, s.dateLabel),
         style = Ischys.mono(8.5.t(), Ischys.text3),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )
     }
   }
-  item { StatRow("TIME", s.timeLabel, Ischys.text1) }
-  item { StatRow("VOLUME", "${Format.grouped(s.volume)} ${s.unit}", Ischys.text1) }
-  item { StatRow("SETS", "${s.sets}", Ischys.text1) }
-  item { StatRow("AVG HR", "${s.avgHr} bpm", Ischys.error) }
-  item { StatRow("CALORIES", "${s.activeCal}", Ischys.warning) }
-  item { StatRow("PRs", "${s.prs}", Ischys.success) }
+  item { StatRow(Ctx.res(R.string.summary_time), s.timeLabel, Ischys.text1) }
+  item { StatRow(
+      Ctx.res(R.string.summary_volume),
+      Ctx.res(R.string.summary_volume_value, Format.grouped(s.volume), s.unit), Ischys.text1) }
+  item { StatRow(Ctx.res(R.string.summary_sets), "${s.sets}", Ischys.text1) }
+  item { StatRow(
+      Ctx.res(R.string.summary_avg_hr),
+      Ctx.res(R.string.summary_avg_hr_value, s.avgHr), Ischys.error) }
+  item { StatRow(Ctx.res(R.string.summary_calories), "${s.activeCal}", Ischys.warning) }
+  item { StatRow(Ctx.res(R.string.summary_prs), "${s.prs}", Ischys.success) }
   item {
     PillButton(
       onClick = { WorkoutModel.leaveSummary() },
@@ -109,7 +113,7 @@ private fun ScalingLazyListScope.recap(s: SessionSummary) {
       radius = 14.s(),
       modifier = Modifier.fillMaxWidth().height(34.s()),
     ) {
-      Text("Done", style = Ischys.ui(13.t(), FontWeight.Bold, Ischys.accentFg))
+      Text(Ctx.res(R.string.summary_done), style = Ischys.ui(13.t(), FontWeight.Bold, Ischys.accentFg))
     }
   }
 }
@@ -136,8 +140,8 @@ private fun ScalingLazyListScope.saving() {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
       SpinnerRing(40.s(), Ischys.surface3)
       Spacer(Modifier.height(7.s()))
-      Text("Saving…", style = Ischys.ui(16.t(), FontWeight.Bold, Ischys.text2))
-      Text("Sending to phone", style = Ischys.mono(8.5.t(), Ischys.text3))
+      Text(Ctx.res(R.string.summary_saving), style = Ischys.ui(16.t(), FontWeight.Bold, Ischys.text2))
+      Text(Ctx.res(R.string.summary_sending_to_phone), style = Ischys.mono(8.5.t(), Ischys.text3))
     }
   }
   listOf(34 to 46, 46 to 58, 28 to 24, 40 to 52).forEach { (label, value) ->
@@ -172,12 +176,12 @@ private fun ScalingLazyListScope.unavailable() {
         GlyphIcon(Glyph.PHONE_OFF, Ischys.text3, 17.s())
       }
       Spacer(Modifier.height(7.s()))
-      Text("Recap not here yet", style = Ischys.ui(14.5.t(), FontWeight.Bold), textAlign = TextAlign.Center)
+      Text(Ctx.res(R.string.summary_unavailable_title), style = Ischys.ui(14.5.t(), FontWeight.Bold), textAlign = TextAlign.Center)
     }
   }
   item {
     Text(
-      "Your workout is saved. Open Ischys on your phone to see the full summary.",
+      Ctx.res(R.string.summary_unavailable_body),
       modifier = Modifier.padding(horizontal = 4.s()),
       style = Ischys.ui(10.t(), FontWeight.Normal, Ischys.text2),
       textAlign = TextAlign.Center,
@@ -191,7 +195,7 @@ private fun ScalingLazyListScope.unavailable() {
       radius = 14.s(),
       modifier = Modifier.fillMaxWidth().height(34.s()),
     ) {
-      Text("Done", style = Ischys.ui(12.5.t()))
+      Text(Ctx.res(R.string.summary_done), style = Ischys.ui(12.5.t()))
     }
   }
 }

@@ -13,9 +13,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
+import app.ischys.wear.R
 import app.ischys.wear.WorkoutModel
 import app.ischys.wear.logic.UiState
-
 /**
  * Another profile is active on the phone, and Health and the Watch are the
  * owner's alone. One centred message, no buttons: the name is the profile whose
@@ -34,7 +34,11 @@ fun OffScreen(ui: UiState) {
     ) {
       GlyphIcon(Glyph.HEART, Ischys.text3, 22.s())
       Text(
-        if (name.isEmpty()) "Watch is off for this profile" else "Watch is off for $name",
+        if (name.isEmpty()) {
+          Ctx.res(R.string.off_profile)
+        } else {
+          Ctx.res(R.string.off_profile_named, name)
+        },
         style = Ischys.ui(13.t(), FontWeight.SemiBold, Ischys.text1),
         textAlign = TextAlign.Center,
       )

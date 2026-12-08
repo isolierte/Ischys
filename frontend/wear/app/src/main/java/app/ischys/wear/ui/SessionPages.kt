@@ -31,10 +31,10 @@ import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material3.Text
+import app.ischys.wear.R
 import app.ischys.wear.WorkoutModel
 import app.ischys.wear.logic.Format
 import app.ischys.wear.logic.UiState
-
 /**
  * Metrics. A read-only glance at the live workout, and the one place several
  * semantic colours are used at once (heart rate red, calories amber, sets
@@ -61,7 +61,7 @@ fun MetricsPage(ui: UiState) {
     ) {
       item {
         Text(
-          ui.routineName.ifEmpty { "Workout" },
+          ui.routineName.ifEmpty { Ctx.res(R.string.active_default_workout) },
           style = Ischys.mono(10.t(), Ischys.text2),
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
@@ -70,7 +70,7 @@ fun MetricsPage(ui: UiState) {
       item {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
           Text(
-            if (ui.paused) "PAUSED" else "ELAPSED",
+            if (ui.paused) Ctx.res(R.string.metrics_paused) else Ctx.res(R.string.metrics_elapsed),
             style = Ischys.mono(8.t(), if (ui.paused) Ischys.warning else Ischys.text3, 1.5.t()),
           )
           Text(Format.clock(ui.elapsedSec), style = Ischys.mono(32.t(), LocalAccent.current))
@@ -78,23 +78,23 @@ fun MetricsPage(ui: UiState) {
       }
       item {
         Row(horizontalArrangement = Arrangement.spacedBy(5.s())) {
-          StatCard("HEART RATE") {
+          StatCard(Ctx.res(R.string.metrics_heart_rate)) {
             Text(
               if (ui.heartRate > 0) "${ui.heartRate}" else "--",
               modifier = Modifier.alignByBaseline(),
               style = Ischys.mono(17.t(), Ischys.error),
             )
             Spacer(Modifier.width(2.s()))
-            Text("bpm", modifier = Modifier.alignByBaseline(), style = Ischys.ui(8.5.t(), color = Ischys.text2))
+            Text(Ctx.res(R.string.metrics_bpm), modifier = Modifier.alignByBaseline(), style = Ischys.ui(8.5.t(), color = Ischys.text2))
           }
-          StatCard(if (ui.calActive) "ACTIVE CAL" else "CALORIES") {
+          StatCard(Ctx.res(if (ui.calActive) R.string.metrics_active_cal else R.string.metrics_calories)) {
             Text("${ui.activeCal}", style = Ischys.mono(17.t(), Ischys.warning))
           }
         }
       }
       item {
         Row(horizontalArrangement = Arrangement.spacedBy(5.s())) {
-          StatCard("VOLUME") {
+          StatCard(Ctx.res(R.string.metrics_volume)) {
             Text(
               Format.volume(ui.volume),
               modifier = Modifier.alignByBaseline(),
@@ -104,7 +104,7 @@ fun MetricsPage(ui: UiState) {
             Spacer(Modifier.width(2.s()))
             Text(ui.unit, modifier = Modifier.alignByBaseline(), style = Ischys.ui(8.5.t(), color = Ischys.text2))
           }
-          StatCard("SETS") {
+          StatCard(Ctx.res(R.string.metrics_sets)) {
             Text("${ui.setsDone} / ${ui.setsTotal}", style = Ischys.mono(17.t(), Ischys.success), maxLines = 1)
           }
         }
@@ -146,16 +146,16 @@ fun ControlsPage(ui: UiState) {
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     Row(horizontalArrangement = Arrangement.spacedBy(14.s())) {
-      ControlButton(LocalAccent.current, Glyph.STOP, "Finish") { WorkoutModel.requestFinish() }
+      ControlButton(LocalAccent.current, Glyph.STOP, Ctx.res(R.string.controls_finish)) { WorkoutModel.requestFinish() }
       if (ui.paused) {
-        ControlButton(Ischys.warning, Glyph.PLAY, "Resume") { WorkoutModel.togglePause() }
+        ControlButton(Ischys.warning, Glyph.PLAY, Ctx.res(R.string.controls_resume)) { WorkoutModel.togglePause() }
       } else {
-        ControlButton(Ischys.warning, Glyph.PAUSE, "Pause") { WorkoutModel.togglePause() }
+        ControlButton(Ischys.warning, Glyph.PAUSE, Ctx.res(R.string.controls_pause)) { WorkoutModel.togglePause() }
       }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(14.s())) {
-      ControlButton(Ischys.error, Glyph.TRASH, "Discard") { WorkoutModel.discard() }
-      ControlButton(Ischys.water, Glyph.PLUS, "Add") { WorkoutModel.addSet() }
+      ControlButton(Ischys.error, Glyph.TRASH, Ctx.res(R.string.controls_discard)) { WorkoutModel.discard() }
+      ControlButton(Ischys.water, Glyph.PLUS, Ctx.res(R.string.controls_add)) { WorkoutModel.addSet() }
     }
   }
 }
@@ -206,15 +206,15 @@ fun FinishCover(ui: UiState) {
     if (ui.finishing) {
       SpinnerRing(44.s(), Ischys.surface3)
       Spacer(Modifier.height(9.s()))
-      Text("Finishing…", style = Ischys.ui(17.t(), FontWeight.Bold))
+      Text(Ctx.res(R.string.finishing), style = Ischys.ui(17.t(), FontWeight.Bold))
       Spacer(Modifier.height(3.s()))
-      Text("Saving on phone", style = Ischys.mono(9.t(), Ischys.text3))
+      Text(Ctx.res(R.string.finishing_saving_on_phone), style = Ischys.mono(9.t(), Ischys.text3))
     } else {
       Disc(Glyph.EXCLAMATION, Ischys.error, 38.s())
       Spacer(Modifier.height(6.s()))
-      Text("Couldn’t finish", style = Ischys.ui(16.t(), FontWeight.Bold), maxLines = 1)
+      Text(Ctx.res(R.string.finish_failed), style = Ischys.ui(16.t(), FontWeight.Bold), maxLines = 1)
       Spacer(Modifier.height(2.s()))
-      Text("Still recording. Try again.", style = Ischys.mono(8.5.t(), Ischys.text3), maxLines = 1)
+      Text(Ctx.res(R.string.finish_failed_detail), style = Ischys.mono(8.5.t(), Ischys.text3), maxLines = 1)
       Spacer(Modifier.height(10.s()))
       PillButton(
         onClick = { WorkoutModel.acknowledgeFinishFailed() },
@@ -223,7 +223,7 @@ fun FinishCover(ui: UiState) {
         radius = 13.s(),
         modifier = Modifier.size(width = 120.s(), height = 30.s()),
       ) {
-        Text("Back to workout", style = Ischys.ui(11.t(), color = Ischys.text2))
+        Text(Ctx.res(R.string.finish_back_to_workout), style = Ischys.ui(11.t(), color = Ischys.text2))
       }
     }
   }

@@ -29,10 +29,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.Text
+import app.ischys.wear.R
 import app.ischys.wear.WorkoutModel
 import app.ischys.wear.logic.Format
 import app.ischys.wear.logic.UiState
-
 /**
  * The non-blocking rest banner. Chrome over the pager, so the pages stay
  * swipeable while resting. On a round screen it is the lower half: its top
@@ -77,7 +77,7 @@ fun RestBanner(ui: UiState) {
       Modifier.fillMaxWidth().padding(start = 20.s(), end = 20.s(), top = 5.s()),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      Text("REST", style = Ischys.mono(7.5.t(), accent, 1.5.t()))
+      Text(Ctx.res(R.string.rest_rest), style = Ischys.mono(7.5.t(), accent, 1.5.t()))
       Spacer(Modifier.width(5.s()))
       Text(
         Format.clock(ui.restRemaining),
@@ -86,9 +86,9 @@ fun RestBanner(ui: UiState) {
         maxLines = 1,
       )
       Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-        Text("NEXT", style = Ischys.mono(7.t(), Ischys.text3, 1.2.t()))
+        Text(Ctx.res(R.string.rest_next), style = Ischys.mono(7.t(), Ischys.text3, 1.2.t()))
         Text(
-          ui.nextSetLabel.removePrefix("Next: "),
+          ui.nextSetLabel,
           style = Ischys.ui(9.t(), color = Ischys.text2),
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
@@ -107,7 +107,7 @@ fun RestBanner(ui: UiState) {
       ) {
         // Final 10 s: Skip reads "Start set" — the rest is effectively over.
         Text(
-          if (final) "Start set" else "Skip",
+          if (final) Ctx.res(R.string.rest_start_set) else Ctx.res(R.string.rest_skip),
           style = Ischys.ui(if (final) 10.5.t() else 12.t(), FontWeight.Bold, Ischys.accentFg),
           maxLines = 1,
         )

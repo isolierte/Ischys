@@ -940,5 +940,7 @@
   "settings.languageFollowing": "跟随{device} · {language}",
   "settings.languageFooterIos": "Apple Health 的提示和系统菜单跟随 iPhone 语言。",
   "settings.languageFooterAndroid": "Health Connect 的提示和系统菜单跟随手机语言。",
-  "import.check4": "用力程度评分（RPE），如果文件中有的话"
+  "import.check4": "用力程度评分（RPE），如果文件中有的话",
+  "watch.supersetLabel": "超级组 {letter} · 第 {index} 个 / 共 {count} 个",
+  "watch.nextSetLabel": "下一组：第 {index} 组 / 共 {count} 组"
 }

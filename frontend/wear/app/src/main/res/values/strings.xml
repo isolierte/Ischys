@@ -1,8 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Every string the Wear app draws. English is the source: the default
+  `values/` copy is this file, and `values-zh/` carries the Simplified
+  Chinese translation. Values are looked up with `context.getString`, so a
+  test that pins the English text keeps the English build byte-identical.
+-->
 <resources>
     <string name="app_name">Ischys</string>
+
+    <!-- Notifications posted by ExerciseService. -->
     <string name="session_channel">Workout</string>
     <string name="session_title">Workout in progress</string>
     <string name="start_channel">Workout started on phone</string>
     <string name="start_title">Workout started</string>
     <string name="start_text">Tap to track it on your watch</string>
+
+    <!-- Active set page. -->
+    <string name="active_logged">LOGGED</string>
+    <string name="active_open_phone">Open Ischys on phone</string>
+    <string name="active_set_of">Set %1$d of %2$d · %3$s</string>
+    <string name="active_reps">reps</string>
+    <string name="active_prev">prev  %1$s %2$s × %3$s</string>
+    <string name="active_log_set">Log Set</string>
+    <string name="active_default_workout">Workout</string>
+    <string name="active_all_sets_done">All sets done</string>
+    <string name="active_summary_line">%1$s · %2$d sets · %3$s</string>
+    <string name="active_finish_workout">Finish Workout</string>
+    <string name="active_add_from_phone">Add from phone</string>
+
+    <!-- Superset label the phone sends in the state push. -->
+    <string name="superset_label">SUPERSET %1$s · %2$d OF %3$d</string>
+
+    <!-- Next-set label the phone sends during rest. -->
+    <string name="next_set_label">Next: Set %1$d of %2$d</string>
+
+    <!-- Metrics page. -->
+    <string name="metrics_paused">PAUSED</string>
+    <string name="metrics_elapsed">ELAPSED</string>
+    <string name="metrics_heart_rate">HEART RATE</string>
+    <string name="metrics_bpm">bpm</string>
+    <string name="metrics_active_cal">ACTIVE CAL</string>
+    <string name="metrics_calories">CALORIES</string>
+    <string name="metrics_volume">VOLUME</string>
+    <string name="metrics_sets">SETS</string>
+
+    <!-- Controls page. -->
+    <string name="controls_finish">Finish</string>
+    <string name="controls_resume">Resume</string>
+    <string name="controls_pause">Pause</string>
+    <string name="controls_discard">Discard</string>
+    <string name="controls_add">Add</string>
+
+    <!-- Finish handshake overlay. -->
+    <string name="finishing">Finishing…</string>
+    <string name="finishing_saving_on_phone">Saving on phone</string>
+    <string name="finish_failed">Couldn’t finish</string>
+    <string name="finish_failed_detail">Still recording. Try again.</string>
+    <string name="finish_back_to_workout">Back to workout</string>
+
+    <!-- Rest banner. -->
+    <string name="rest_rest">REST</string>
+    <string name="rest_next">NEXT</string>
+    <string name="rest_start_set">Start set</string>
+    <string name="rest_skip">Skip</string>
+
+    <!-- Start page. -->
+    <string name="start_title_row">Start</string>
+    <string name="start_phone_unreachable">Phone not reachable</string>
+    <string name="start_routines">ROUTINES</string>
+    <string name="start_empty_workout">Empty Workout</string>
+    <string name="start_fresh">Start fresh</string>
+    <string name="start_needs_phone">Needs your phone</string>
+    <string name="start_no_routines">No routines yet</string>
+    <string name="start_no_routines_hint">Build one on your phone and it appears here.</string>
+    <string name="start_starting_on_phone">Starting on phone…</string>
+    <string name="start_exercises">%1$d exercises</string>
+    <string name="start_synced">Synced with phone</string>
+
+    <!-- Summary page. -->
+    <string name="summary_nice_work">Nice work</string>
+    <string name="summary_subtitle">%1$s · %2$s</string>
+    <string name="summary_time">TIME</string>
+    <string name="summary_volume">VOLUME</string>
+    <string name="summary_volume_value">%1$s %2$s</string>
+    <string name="summary_sets">SETS</string>
+    <string name="summary_avg_hr">AVG HR</string>
+    <string name="summary_avg_hr_value">%1$s bpm</string>
+    <string name="summary_calories">CALORIES</string>
+    <string name="summary_prs">PRs</string>
+    <string name="summary_done">Done</string>
+    <string name="summary_saving">Saving…</string>
+    <string name="summary_sending_to_phone">Sending to phone</string>
+    <string name="summary_unavailable_title">Recap not here yet</string>
+    <string name="summary_unavailable_body">Your workout is saved. Open Ischys on your phone to see the full summary.</string>
+
+    <!-- Off screen: the phone's active profile is not the watch owner's. -->
+    <string name="off_profile">Watch is off for this profile</string>
+    <string name="off_profile_named">Watch is off for %1$s</string>
 </resources>

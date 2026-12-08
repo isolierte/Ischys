@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Simplified Chinese. Every key in values/strings.xml must appear here; the
+  English copy is the fallback for anything that does not.
+
+  The wrist has one line for most labels, so these stay short rather than
+  literal. No forced upper case: Chinese has no case, and the tracking that
+  goes with ALL-CAPS Latin text makes Han characters look spaced apart.
+-->
+<resources>
+    <!-- Notifications. -->
+    <string name="session_channel">训练</string>
+    <string name="session_title">训练进行中</string>
+    <string name="start_channel">手机上开始了训练</string>
+    <string name="start_title">训练已开始</string>
+    <string name="start_text">点击在手表上记录</string>
+
+    <!-- Active set page. -->
+    <string name="active_logged">已记录</string>
+    <string name="active_open_phone">请打开手机上的 Ischys</string>
+    <string name="active_set_of">第 %1$d 组 / 共 %2$d 组 · %3$s</string>
+    <string name="active_reps">次</string>
+    <string name="active_prev">上次  %1$s %2$s × %3$s</string>
+    <string name="active_log_set">记录本组</string>
+    <string name="active_default_workout">训练</string>
+    <string name="active_all_sets_done">所有组已完成</string>
+    <string name="active_summary_line">%1$s · %2$d 组 · %3$s</string>
+    <string name="active_finish_workout">结束训练</string>
+    <string name="active_add_from_phone">在手机上添加</string>
+
+    <!-- Superset label. -->
+    <string name="superset_label">超级组 %1$s · 第 %2$d 个 / 共 %3$d 个</string>
+
+    <!-- Next-set label. -->
+    <string name="next_set_label">下一组：第 %1$d 组 / 共 %2$d 组</string>
+
+    <!-- Metrics page. -->
+    <string name="metrics_paused">已暂停</string>
+    <string name="metrics_elapsed">已用时</string>
+    <string name="metrics_heart_rate">心率</string>
+    <string name="metrics_bpm">次/分</string>
+    <string name="metrics_active_cal">活动消耗</string>
+    <string name="metrics_calories">消耗</string>
+    <string name="metrics_volume">训练量</string>
+    <string name="metrics_sets">组数</string>
+
+    <!-- Controls page. -->
+    <string name="controls_finish">结束</string>
+    <string name="controls_resume">继续</string>
+    <string name="controls_pause">暂停</string>
+    <string name="controls_discard">放弃</string>
+    <string name="controls_add">添加</string>
+
+    <!-- Finish handshake overlay. -->
+    <string name="finishing">正在结束…</string>
+    <string name="finishing_saving_on_phone">正在手机端保存</string>
+    <string name="finish_failed">无法结束</string>
+    <string name="finish_failed_detail">仍在记录，请重试。</string>
+    <string name="finish_back_to_workout">返回训练</string>
+
+    <!-- Rest banner. -->
+    <string name="rest_rest">休息</string>
+    <string name="rest_next">下一组</string>
+    <string name="rest_start_set">开始本组</string>
+    <string name="rest_skip">跳过</string>
+
+    <!-- Start page. -->
+    <string name="start_title_row">开始</string>
+    <string name="start_phone_unreachable">手机无法连接</string>
+    <string name="start_routines">训练计划</string>
+    <string name="start_empty_workout">空白训练</string>
+    <string name="start_fresh">从头开始</string>
+    <string name="start_needs_phone">需要连接手机</string>
+    <string name="start_no_routines">还没有训练计划</string>
+    <string name="start_no_routines_hint">在手机上创建，这里会显示。</string>
+    <string name="start_starting_on_phone">正在手机上开始…</string>
+    <string name="start_exercises">%1$d 个动作</string>
+    <string name="start_synced">已与手机同步</string>
+
+    <!-- Summary page. -->
+    <string name="summary_nice_work">完成得不错</string>
+    <string name="summary_subtitle">%1$s · %2$s</string>
+    <string name="summary_time">用时</string>
+    <string name="summary_volume">训练量</string>
+    <string name="summary_volume_value">%1$s %2$s</string>
+    <string name="summary_sets">组数</string>
+    <string name="summary_avg_hr">平均心率</string>
+    <string name="summary_avg_hr_value">%1$s 次/分</string>
+    <string name="summary_calories">消耗</string>
+    <string name="summary_prs">个人纪录</string>
+    <string name="summary_done">完成</string>
+    <string name="summary_saving">正在保存…</string>
+    <string name="summary_sending_to_phone">正在发送到手机</string>
+    <string name="summary_unavailable_title">总结还没到</string>
+    <string name="summary_unavailable_body">训练已保存。在手机上打开 Ischys 查看完整总结。</string>
+
+    <!-- Off screen. -->
+    <string name="off_profile">这个个人资料下手表已关闭</string>
+    <string name="off_profile_named">%1$s 的手表已关闭</string>
+</resources>

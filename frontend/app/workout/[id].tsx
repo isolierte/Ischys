@@ -99,6 +99,7 @@ import { isOwnerActive, PROFILES_ENABLED, useActiveProfile } from '../../src/lib
 import { firstName, profileInitialsLabel } from '../../src/domain/profiles';
 import { fmtTimeOfDay } from '../../src/lib/format';
 import { buildFinishedWatchState, buildWatchState } from '../../src/lib/watchState';
+import { nextSetLabel, supersetLabel } from '../../src/i18n/watchLabels';
 import {
   claimWatchFinish,
   completedByWatch,
@@ -1409,6 +1410,9 @@ export default function ActiveWorkout() {
   const onFinish = () => void finish(false);
 
   // --- Apple Watch companion: mirror state to the Watch, apply its controls ---
+  // The wrist mirrors the phone, so its two labels that carry a number are
+  // worded here, in the phone's language. Values, not keys, cross the wire:
+  // the Watch's own resources only cover the text it owns outright.
   const watchState = useMemo(
     () =>
       buildWatchState(
@@ -1428,6 +1432,8 @@ export default function ActiveWorkout() {
         bwKg ?? 0,
         countWarmups,
         entryUnit,
+        supersetLabel,
+        nextSetLabel,
       ) ??
       // Every set logged: push a completed snapshot so the Watch can offer its
       // end-of-workout actions. Skipping the push here left the wrist showing a
@@ -1440,6 +1446,7 @@ export default function ActiveWorkout() {
         countWarmups,
         entryUnit,
         restAlertsSetting,
+        supersetLabel,
       ),
     [
       exercises,
@@ -1452,6 +1459,7 @@ export default function ActiveWorkout() {
       bwKg,
       countWarmups,
       entryUnit,
+      supersetLabel,
     ],
   );
   const watchStateRef = useRef(watchState);

@@ -40,13 +40,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.Text
 import app.ischys.wear.Haptics
+import app.ischys.wear.R
 import app.ischys.wear.WorkoutModel
 import app.ischys.wear.logic.Format
 import app.ischys.wear.logic.SetDot
 import app.ischys.wear.logic.UiState
 import kotlin.math.abs
 import kotlin.math.roundToInt
-
 private enum class Field { WEIGHT, REPS }
 
 /**
@@ -127,7 +127,7 @@ fun ActiveSetPage(ui: UiState, active: Boolean) {
         style = Ischys.mono(14.t()),
         maxLines = 1,
       )
-      Text("LOGGED", style = Ischys.mono(7.5.t(), Ischys.success, 1.2.t()))
+      Text(Ctx.res(R.string.active_logged), style = Ischys.mono(7.5.t(), Ischys.success, 1.2.t()))
     } else {
       ValueBlock(ui, editing, onSelect = { editing = it }, onStep = step)
       Spacer(Modifier.weight(1f))
@@ -149,7 +149,7 @@ private fun StatusRow(ui: UiState) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       GlyphIcon(Glyph.WARNING, Ischys.warning, 8.5.s())
       Spacer(Modifier.width(3.s()))
-      Text("Open Ischys on phone", style = Ischys.mono(8.5.t(), Ischys.warning), maxLines = 1)
+      Text(Ctx.res(R.string.active_open_phone), style = Ischys.mono(8.5.t(), Ischys.warning), maxLines = 1)
     }
     return
   }
@@ -178,7 +178,7 @@ private fun ExerciseHeader(ui: UiState) {
       overflow = TextOverflow.Ellipsis,
     )
     Text(
-      "Set ${ui.setNum} of ${ui.setCount} · ${ui.equipment}",
+      Ctx.res(R.string.active_set_of, ui.setNum, ui.setCount, ui.equipment),
       style = Ischys.mono(8.5.t(), Ischys.text3),
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
@@ -244,7 +244,7 @@ private fun ValueBlock(
     )
     Spacer(Modifier.width(4.s()))
     Text(
-      "reps",
+      Ctx.res(R.string.active_reps),
       modifier = Modifier.alignByBaseline(),
       style = Ischys.ui(11.t(), FontWeight.Medium, Ischys.text2),
     )
@@ -256,7 +256,12 @@ private fun ValueBlock(
     val prev = if (ui.prevWeight.isEmpty() && ui.prevReps.isEmpty()) {
       " "
     } else {
-      "prev  ${Format.shortWeight(ui.prevWeight)} ${ui.unit} × ${ui.prevReps}"
+      Ctx.res(
+        R.string.active_prev,
+        Format.shortWeight(ui.prevWeight),
+        ui.unit,
+        ui.prevReps,
+      )
     }
     Text(prev, style = Ischys.mono(8.t(), Ischys.text3), maxLines = 1)
   }
@@ -308,7 +313,7 @@ private fun LogButton() {
   ) {
     GlyphIcon(Glyph.CHECK, Ischys.accentFg, 11.s())
     Spacer(Modifier.width(5.s()))
-    Text("Log Set", style = Ischys.ui(13.t(), FontWeight.Bold, Ischys.accentFg))
+    Text(Ctx.res(R.string.active_log_set), style = Ischys.ui(13.t(), FontWeight.Bold, Ischys.accentFg))
   }
 }
 
@@ -320,16 +325,16 @@ private fun LogButton() {
  */
 @Composable
 private fun EndOfWorkout(ui: UiState) {
-  val name = ui.routineName.ifEmpty { "Workout" }
+  val name = ui.routineName.ifEmpty { Ctx.res(R.string.active_default_workout) }
   Column(
     Modifier.fillMaxSize().padding(top = 22.s()),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     Disc(Glyph.CHECK, Ischys.success, 36.s())
     Spacer(Modifier.height(4.s()))
-    Text("All sets done", style = Ischys.ui(16.t(), FontWeight.Bold))
+    Text(Ctx.res(R.string.active_all_sets_done), style = Ischys.ui(16.t(), FontWeight.Bold))
     Text(
-      "$name · ${ui.setsDone} sets · ${Format.clock(ui.elapsedSec)}",
+      Ctx.res(R.string.active_summary_line, name, ui.setsDone, Format.clock(ui.elapsedSec)),
       modifier = Modifier.padding(horizontal = 18.s()),
       style = Ischys.mono(8.5.t(), Ischys.text3),
       maxLines = 1,
@@ -344,7 +349,7 @@ private fun EndOfWorkout(ui: UiState) {
     ) {
       GlyphIcon(Glyph.STOP, Ischys.accentFg, 11.s())
       Spacer(Modifier.width(5.s()))
-      Text("Finish Workout", style = Ischys.ui(13.t(), FontWeight.Bold, Ischys.accentFg))
+      Text(Ctx.res(R.string.active_finish_workout), style = Ischys.ui(13.t(), FontWeight.Bold, Ischys.accentFg))
     }
     Spacer(Modifier.height(5.s()))
     // The Watch cannot browse the exercise library, so this hands off: the
@@ -358,7 +363,7 @@ private fun EndOfWorkout(ui: UiState) {
     ) {
       GlyphIcon(Glyph.PHONE, Ischys.water, 10.s())
       Spacer(Modifier.width(4.s()))
-      Text("Add from phone", style = Ischys.ui(10.5.t(), color = Ischys.text2))
+      Text(Ctx.res(R.string.active_add_from_phone), style = Ischys.ui(10.5.t(), color = Ischys.text2))
     }
     Spacer(Modifier.height(11.s()))
   }

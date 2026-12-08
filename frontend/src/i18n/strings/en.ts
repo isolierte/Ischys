@@ -3914,4 +3914,14 @@ export const strings: Record<string, StringDef> = {
     en: 'S',
     note: 'One-letter initial of Sunday under the weekly bars on the Profile tab (Monday-first, seven separate keys). Max 1 character.',
   },
+  // Labels the phone hands the Watch. Their keys match string resources in
+  // frontend/wear/app/src/main/res/values/, so both sides translate together.
+  'watch.supersetLabel': {
+    en: 'SUPERSET {letter} · {index} OF {count}',
+    note: 'Label above the exercise name on the Watch during a superset, e.g. "SUPERSET A · 1 OF 2". {letter} is the group letter (A, B, …), {index} this exercise\'s position in the group, {count} how many exercises the group has. Shown on a small round screen.',
+  },
+  'watch.nextSetLabel': {
+    en: 'Next: Set {index} of {count}',
+    note: 'During rest on the Watch: which set comes next, e.g. "Next: Set 2 of 3". {index} is the upcoming set number, {count} the sets in that exercise. Shown next to a "NEXT" header on the rest screen.',
+  },
 };

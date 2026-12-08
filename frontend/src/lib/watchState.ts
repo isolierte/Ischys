@@ -40,6 +40,24 @@ type Resolve = (
   index: number,
 ) => { weight: string; reps: string };
 
+/**
+ * Labels the Watch draws that carry a number. Injected so this module stays
+ * pure, and so the phone can hand over its own language: the Watch is told
+ * strings, not keys. `zh-Hans` is the only non-English app language today, so
+ * the default here is English and the localized callers pass Chinese.
+ */
+export type SupersetLabel = (v: {
+  letter: string;
+  index: string;
+  count: string;
+}) => string;
+export type NextSetLabel = (v: { index: string; count: string }) => string;
+
+const defaultSupersetLabel: SupersetLabel = ({ letter, index, count }) =>
+  `SUPERSET ${letter} · ${index} OF ${count}`;
+const defaultNextSetLabel: NextSetLabel = ({ index, count }) =>
+  `Next: Set ${index} of ${count}`;
+
 export type WatchState = {
   screen: 'session';
   /**
@@ -189,6 +207,7 @@ function totals(
 function supersetLabelFor(
   exercises: readonly (ExerciseLike & { id: string })[],
   current: (ExerciseLike & { id: string }) | undefined,
+  label: SupersetLabel = defaultSupersetLabel,
 ): string {
   if (!current || current.supersetGroup == null) return '';
   const groups: number[] = [];
@@ -198,7 +217,7 @@ function supersetLabelFor(
   const letter = String.fromCharCode(65 + groups.indexOf(current.supersetGroup));
   const partners = exercises.filter((e) => e.supersetGroup === current.supersetGroup);
   const idx = partners.findIndex((e) => e.id === current.id) + 1;
-  return `SUPERSET ${letter} · ${idx} OF ${partners.length}`;
+  return label({ letter, index: String(idx), count: String(partners.length) });
 }
 
 /** The bodyweight as the Watch is sent it: kg to one decimal, 0 when unknown. */
@@ -216,6 +235,8 @@ export function buildFinishedWatchState(
   unit: Unit = 'kg',
   /** The `rest_timer_alerts` setting, so every push agrees on it. */
   restAlerts = false,
+  /** The Watch's superset line; English unless the phone is Chinese. */
+  superset: SupersetLabel = defaultSupersetLabel,
 ): WatchState | null {
   const withSets = exercises.filter((e) => e.sets.length > 0);
   const last = withSets[withSets.length - 1];
@@ -229,7 +250,7 @@ export function buildFinishedWatchState(
     routineName,
     exerciseName: last.name,
     equipment: last.equipment,
-    supersetLabel: supersetLabelFor(exercises, last),
+    supersetLabel: supersetLabelFor(exercises, last, superset),
     setNum: last.sets.length,
     setCount: last.sets.length,
     weight: lastSet.weight,
@@ -270,6 +291,10 @@ export function buildWatchState(
   countWarmups = false,
   /** The unit the set strings are in; the Watch labels and steps by it. */
   unit: Unit = 'kg',
+  /** How the Watch's superset line is worded; English unless the phone is Chinese. */
+  superset: SupersetLabel = defaultSupersetLabel,
+  /** How the Watch's next-set line is worded. */
+  nextSet: NextSetLabel = defaultNextSetLabel,
 ): WatchState | null {
   const current = locateNextSet(exercises);
   if (!current) return null;
@@ -290,7 +315,7 @@ export function buildWatchState(
     routineName,
     exerciseName: ex.name,
     equipment: ex.equipment,
-    supersetLabel: supersetLabelFor(exercises, ex as ExerciseLike & { id: string }),
+    supersetLabel: supersetLabelFor(exercises, ex as ExerciseLike & { id: string }, superset),
     setNum: index + 1,
     setCount: ex.sets.length,
     weight: filled.weight,
@@ -310,7 +335,7 @@ export function buildWatchState(
     // `Math.min(index + 2, ex.sets.length)` looked one set too far and then
     // clamped inside the current exercise, so the final set of an exercise
     // showed its own number back as "next".
-    nextSetLabel: `Next: Set ${index + 1} of ${ex.sets.length}`,
+    nextSetLabel: nextSet({ index: String(index + 1), count: String(ex.sets.length) }),
     unit,
     volume: t.volume,
     bodyweightKg: wireBodyweight(bodyweightKg),

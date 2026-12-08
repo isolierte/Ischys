@@ -30,15 +30,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import app.ischys.wear.logic.StartRules
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material3.Text
+import app.ischys.wear.R
 import app.ischys.wear.WorkoutModel
 import app.ischys.wear.logic.RoutineItem
+import app.ischys.wear.logic.StartRules
 import app.ischys.wear.logic.UiState
-
 /**
  * Start. The Watch's entry screen: pick a routine the phone has synced, or
  * start an empty workout. Every tap starts this Watch's session and asks the
@@ -75,14 +75,14 @@ fun StartScreen(ui: UiState) {
       item { TitleRow() }
       // An unreachable phone is urgent, so the status moves up top as a warning.
       if (!ui.phoneReachable) {
-        item { WarningChip("Phone not reachable") }
+        item { WarningChip(Ctx.res(R.string.start_phone_unreachable)) }
       } else if (ui.phoneAppClosed) {
-        item { WarningChip("Open Ischys on phone") }
+        item { WarningChip(Ctx.res(R.string.active_open_phone)) }
       }
       item { EmptyCard(ui.phoneReachable, rules) }
       item {
         Text(
-          "ROUTINES",
+          Ctx.res(R.string.start_routines),
           Modifier.fillMaxWidth().padding(start = 6.s(), top = 2.s()),
           style = Ischys.mono(8.t(), Ischys.text3, 1.2.t()),
         )
@@ -109,7 +109,7 @@ fun StartScreen(ui: UiState) {
 @Composable
 private fun TitleRow() {
   Row(verticalAlignment = Alignment.CenterVertically) {
-    Text("Start", style = Ischys.ui(18.t(), FontWeight.Bold))
+    Text(Ctx.res(R.string.start_title_row), style = Ischys.ui(18.t(), FontWeight.Bold))
     Spacer(Modifier.width(5.s()))
     Box(Modifier.size(5.s()).background(LocalAccent.current, CircleShape))
   }
@@ -156,10 +156,10 @@ private fun EmptyCard(reachable: Boolean, rules: StartRules) {
     }
     Spacer(Modifier.width(9.s()))
     Column {
-      Text("Empty Workout", style = Ischys.ui(13.t()), maxLines = 1)
+      Text(Ctx.res(R.string.start_empty_workout), style = Ischys.ui(13.t()), maxLines = 1)
       // Out of reach it says why it is dimmed.
       Text(
-        if (reachable) "Start fresh" else "Needs your phone",
+        Ctx.res(if (reachable) R.string.start_fresh else R.string.start_needs_phone),
         style = Ischys.mono(8.5.t(), Ischys.text3),
         maxLines = 1,
       )
@@ -186,10 +186,10 @@ private fun NoRoutinesBox() {
       .padding(horizontal = 11.s(), vertical = 13.s()),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    Text("No routines yet", style = Ischys.ui(11.5.t(), color = Ischys.text2))
+    Text(Ctx.res(R.string.start_no_routines), style = Ischys.ui(11.5.t(), color = Ischys.text2))
     Spacer(Modifier.size(3.s()))
     Text(
-      "Build one on your phone and it appears here.",
+      Ctx.res(R.string.start_no_routines_hint),
       style = Ischys.ui(10.t(), FontWeight.Normal, Ischys.text3),
       textAlign = TextAlign.Center,
     )
@@ -231,10 +231,10 @@ private fun RoutineRow(routine: RoutineItem, pending: Boolean, dimmed: Boolean, 
         overflow = TextOverflow.Ellipsis,
       )
       if (pending) {
-        Text("Starting on phone…", style = Ischys.mono(8.5.t(), accent), maxLines = 1)
+        Text(Ctx.res(R.string.start_starting_on_phone), style = Ischys.mono(8.5.t(), accent), maxLines = 1)
       } else {
         Text(
-          "${routine.exerciseCount} exercises",
+          Ctx.res(R.string.start_exercises, routine.exerciseCount),
           style = Ischys.mono(8.5.t(), Ischys.text3),
           maxLines = 1,
         )
@@ -256,6 +256,6 @@ private fun SyncedChip() {
   ) {
     GlyphIcon(Glyph.PHONE, Ischys.water, 10.s())
     Spacer(Modifier.width(5.s()))
-    Text("Synced with phone", style = Ischys.mono(8.5.t(), Color(0xFF9FC0FF)))
+    Text(Ctx.res(R.string.start_synced), style = Ischys.mono(8.5.t(), Color(0xFF9FC0FF)))
   }
 }
