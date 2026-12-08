@@ -129,6 +129,8 @@ const NOT_A_COUNT: Record<string, string> = {
   "profile.healthOnLabel": "name, label or text value, not a count",
   "workout.supersetNone": "name, label or text value, not a count",
   "workout.supersetHeader": "not a counted noun",
+  "watch.supersetLabel": "set-position label (letter, index, count) above the Watch's exercise name; the count quantifies \"SUPERSET\", not a counted noun here",
+  "watch.nextSetLabel": "set-position label (index, count); the count quantifies \"Set\", so there is no noun in this phrase to agree",
   "effort.last": "date, time, rating or measured value, not a counted noun",
   "effort.saved": "date, time, rating or measured value, not a counted noun",
   "effort.askRir": "name, label or text value, not a count",

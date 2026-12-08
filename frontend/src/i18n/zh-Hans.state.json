@@ -8608,5 +8608,15 @@
     "enHash": "ce674ed9871b38b7",
     "status": "manual",
     "zhHash": "3a1542a5eaf9d3dc"
+  },
+  "ui:watch.supersetLabel": {
+    "enHash": "d0fa200ca951233e",
+    "status": "manual",
+    "zhHash": "18f380e4519fdbcd"
+  },
+  "ui:watch.nextSetLabel": {
+    "enHash": "b0937be182dbc78f",
+    "status": "manual",
+    "zhHash": "64ade929f01c6431"
   }
 }
