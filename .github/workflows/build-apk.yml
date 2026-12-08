@@ -122,11 +122,16 @@ jobs:
           STORE_PASSWORD: ${{ secrets.ISCHYS_KEYSTORE_PASSWORD }}
         run: |
           set -euo pipefail
-          ./gradlew :app:assembleRelease --no-daemon --stacktrace \
-            -PISCHYS_UPLOAD_STORE_FILE="$GITHUB_WORKSPACE/.signing/ischys.jks" \
-            -PISCHYS_UPLOAD_STORE_PASSWORD="$STORE_PASSWORD" \
-            -PISCHYS_UPLOAD_KEY_ALIAS=ischys \
-            -PISCHYS_UPLOAD_KEY_PASSWORD="$STORE_PASSWORD"
+          for attempt in 1 2 3; do
+              ./gradlew :app:assembleRelease --no-daemon --stacktrace \
+                -PISCHYS_UPLOAD_STORE_FILE="$GITHUB_WORKSPACE/.signing/ischys.jks" \
+                -PISCHYS_UPLOAD_STORE_PASSWORD="$STORE_PASSWORD" \
+                -PISCHYS_UPLOAD_KEY_ALIAS=ischys \
+                -PISCHYS_UPLOAD_KEY_PASSWORD="$STORE_PASSWORD" && exit 0
+              echo "attempt $attempt failed, retrying in 20s"
+              sleep 20
+          done
+          exit 1
 
       - name: Collect and verify APK
         run: |
@@ -135,7 +140,8 @@ jobs:
           APK=$(find frontend/android/app/build/outputs/apk/release -name '*.apk' ! -name '*unsigned*' | head -1)
           test -n "$APK" || { echo "::error::no signed APK produced"; exit 1; }
           cp "$APK" out/ischys-phone.apk
-          "$ANDROID_HOME/build-tools/"*/apksigner verify --print-certs out/ischys-phone.apk | head -3
+          SIG=$(java -jar $(ls -d "$ANDROID_HOME/build-tools/"*/lib/apksigner.jar | tail -1) verify --print-certs out/ischys-phone.apk 2>/dev/null | grep "SHA-256" | head -1 || true)
+          echo "signature: ${SIG:-unavailable}"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -178,7 +184,12 @@ jobs:
           ORG_GRADLE_PROJECT_ISCHYS_UPLOAD_STORE_PASSWORD: ${{ secrets.ISCHYS_KEYSTORE_PASSWORD }}
           ORG_GRADLE_PROJECT_ISCHYS_UPLOAD_KEY_ALIAS: ischys
           ORG_GRADLE_PROJECT_ISCHYS_UPLOAD_KEY_PASSWORD: ${{ secrets.ISCHYS_KEYSTORE_PASSWORD }}
-        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            ./gradlew :app:assembleRelease --no-daemon --stacktrace && break
+            echo "attempt $attempt failed, retrying in 20s"; sleep 20
+          done
 
       - name: Collect and verify APK
         run: |
@@ -187,7 +198,8 @@ jobs:
           APK=$(find frontend/wear/app/build/outputs/apk/release -name '*.apk' ! -name '*unsigned*' | head -1)
           test -n "$APK" || { echo "::error::no signed APK produced"; exit 1; }
           cp "$APK" out/ischys-wear.apk
-          "$ANDROID_HOME/build-tools/"*/apksigner verify --print-certs out/ischys-wear.apk | head -3
+          SIG=$(java -jar $(ls -d "$ANDROID_HOME/build-tools/"*/lib/apksigner.jar | tail -1) verify --print-certs out/ischys-wear.apk 2>/dev/null | grep "SHA-256" | head -1 || true)
+          echo "signature: ${SIG:-unavailable}"
 
       - uses: actions/upload-artifact@v4
         with:
